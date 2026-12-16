@@ -1,0 +1,37 @@
+name: Mise à jour des rappels
+
+on:
+  schedule:
+    - cron: "0 5 * * *"   # chaque jour à 5 h UTC (6 h ou 7 h à Paris)
+  workflow_dispatch:       # bouton « Run workflow » dans l'onglet Actions
+  push:
+    branches: [main]
+    paths:
+      - "scripts/**"
+      - ".github/workflows/**"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: maj-rappels
+  cancel-in-progress: false
+
+jobs:
+  maj:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Télécharger les rappels
+        run: python3 scripts/sync.py .
+      - name: Enregistrer les nouvelles données
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add rappels.json meta.json
+          if git diff --cached --quiet; then
+            echo "Aucun changement"
+          else
+            git commit -m "Données RappelConso du $(date -u +%d/%m/%Y)"
+            git push
+          fi
