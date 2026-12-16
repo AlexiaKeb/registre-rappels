@@ -79,12 +79,20 @@ select{min-height:46px;padding:0 10px;border:1px solid var(--line);border-radius
  .detail dd{margin-bottom:8px}
 }
 @media(max-width:700px){
- .top{padding-block:18px}
- .lead{font-size:15px;margin-top:8px}
- .read{margin-top:10px;gap:10px}
- .big{font-size:48px}
- .years{height:70px}.years small{display:none}
- .yl{margin-bottom:4px}
+ .top{padding-block:12px}
+ .top .wrap{gap:8px}
+ h1{font-size:22px}
+ .lead,.yl{display:none}
+ .read{margin-top:6px;gap:8px;align-items:center}
+ .big{font-size:30px}
+ .read span{max-width:none;font-size:14px}
+ .years{height:40px;gap:3px}.years small{display:none}
+ .years button{font-size:11px;min-height:40px;gap:2px}
+ .tools{padding-block:8px}
+ #q,select{min-height:42px}
+ .chips{margin-top:8px}
+ .chips button{min-height:36px}
+ .status{margin-bottom:6px}
  .tools{position:static;padding-block:10px}
  .row{gap:8px}
  #q{flex-basis:100%}
@@ -95,7 +103,7 @@ select{min-height:46px;padding:0 10px;border:1px solid var(--line);border-radius
  .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px;padding-bottom:2px}
  .chips::-webkit-scrollbar{display:none}
  .chips button{flex:none}
- .main{padding-top:14px}
+ .main{padding-top:10px}
  .item{grid-template-columns:60px minmax(0,1fr)!important;gap:12px;padding:12px}
  .item .th{width:60px;height:60px;font-size:11px}
  .item strong{font-size:16px}
