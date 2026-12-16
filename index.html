@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Registre des rappels produits</title>
+<meta name="description" content="Registre consultable des produits rappelés en France, alimentation comprise, d'après les données publiques RappelConso. Les données sont mises à jour chaque jour par GitHub Actions. On recherche par marque, produit ou référence, on filtre par catégorie, année et risque, et on ouvre la fiche de chaque rappel, avec une vignette photo du produit. Style tableau de contrôle acier avec alerte rouge, compteurs et barres par année. Aussi : base de rappels, recall tracker, product recall database.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--panel:light-dark(#fff,#202428);--ink:light-dark(#0d0f11,#eef1f3);--mute:light-dark(#4a535b,#a3adb5);--line:light-dark(#c2c9cf,#343a40);--red:#e8251a;--redbg:light-dark(#fde4e2,#3a1714);--chip:light-dark(#e9edf0,#2a2f34)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,.big{font-family:"Inter Tight",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,4.4vw,48px)}
+h2{font-size:20px;margin-bottom:12px}
+p{margin:0}
+.top{background:#0d0f11;color:#eef1f3}
+.top .wrap{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:clamp(20px,4vw,56px);align-items:end}
+.lead{color:#b9c2c9;margin-top:12px;max-width:60ch}
+.lead a{color:#fff}
+.read{display:flex;gap:14px;align-items:baseline;margin-top:22px;flex-wrap:wrap}
+.big{font-size:clamp(56px,9vw,104px);color:var(--red)}
+.read span{color:#b9c2c9;max-width:18ch;line-height:1.3}
+.years{display:flex;align-items:end;gap:4px;height:150px}
+.years button{flex:1;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:4px;height:100%;background:none;border:0;color:#b9c2c9;font:13px Inter,sans-serif;cursor:pointer;padding:0;min-height:44px}
+.years i{display:block;width:100%;background:#59636c;border-radius:2px 2px 0 0}
+.years button[aria-pressed=true] i,.years button:hover i{background:var(--red)}
+.years button[aria-pressed=true]{color:#fff;font-weight:600}
+.yl{color:#b9c2c9;font-size:13px;margin-bottom:8px}
+.tools{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-block:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input,select,button{font:16px Inter,sans-serif;color:var(--ink)}
+#q{flex:1 1 260px;min-height:46px;padding:0 14px;border:2px solid var(--ink);border-radius:6px;background:var(--panel)}
+select{min-height:46px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.chips button{min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--chip);cursor:pointer;font-size:14px}
+.chips button b{font-weight:600;color:var(--mute);margin-left:4px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.chips button[aria-pressed=true] b{color:inherit}
+#reset{min-height:46px;padding:0 14px;border:0;background:none;text-decoration:underline;cursor:pointer}
+.main .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.status{color:var(--mute);margin-bottom:10px;font-size:15px}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{display:block;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;cursor:pointer}
+.item:hover{border-color:var(--ink)}
+.item[aria-current=true]{border:2px solid var(--red);padding:13px 15px}
+.item{display:grid!important;grid-template-columns:72px minmax(0,1fr);gap:14px;align-items:start}
+.th{width:72px;height:72px;border-radius:6px;background:var(--chip);object-fit:contain;display:flex;flex-direction:column;gap:3px;align-items:center;justify-content:center;border:1px dashed var(--line);color:var(--mute);font-size:12px;text-align:center;line-height:1.2}
+.pic.th{width:160px;height:160px;max-width:100%;font-size:14px}
+.pic{display:block;width:100%;max-width:160px;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:8px;margin:12px 0 4px}
+.item .m{display:flex;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+.item strong{display:block;font-size:17px;margin:4px 0 2px;line-height:1.3}
+.risk{display:inline-block;background:var(--redbg);color:light-dark(#9c140c,#ff8a80);border-radius:4px;padding:1px 7px;font-size:13px;font-weight:500}
+.more{margin-top:10px;min-height:46px;width:100%;border:1px solid var(--ink);background:none;border-radius:6px;cursor:pointer;font-weight:600}
+.detail{position:sticky;top:150px;background:var(--panel);border-radius:10px;padding:22px;border-top:6px solid var(--red);max-height:calc(100vh - 170px);overflow:auto}
+.detail h3{font-family:"Inter Tight",sans-serif;font-size:26px;line-height:1.1;margin:6px 0 4px}
+.detail dl{display:grid;grid-template-columns:9em minmax(0,1fr);gap:8px 14px;margin:18px 0}
+.detail dt{color:var(--mute);font-size:14px}
+.detail dd{margin:0;overflow-wrap:anywhere}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 18px;background:var(--red);color:#fff;border-radius:6px;font-weight:600;text-decoration:none}
+.empty{color:var(--mute);padding:30px 0}
+.foot{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+.foot a{color:inherit}
+#back{display:none}
+@media(max-width:860px){
+ .top .wrap{grid-template-columns:minmax(0,1fr)}
+ .years{height:110px}
+ .main .wrap{grid-template-columns:minmax(0,1fr)}
+ .detail{display:none;position:fixed;inset:0;top:0;max-height:none;border-radius:0;z-index:20;padding-top:16px}
+ .detail.open{display:block}
+ #back{display:inline-flex;min-height:44px;border:0;background:none;padding:0;text-decoration:underline;cursor:pointer;font-weight:600}
+ .detail dl{grid-template-columns:minmax(0,1fr);gap:2px}
+ .detail dd{margin-bottom:8px}
+}
+@media(prefers-reduced-motion:no-preference){.item{transition:border-color .15s}}
+</style>
+</head>
+<body>
+<header class="band top">
+ <div class="wrap">
+  <div>
+   <h1>Registre des rappels produits</h1>
+   <p class="lead">Tous les produits vendus en France, alimentaires ou manufacturés, et faisant l'objet d'un rappel officiel, d'après les données publiques <a href="https://rappel.conso.gouv.fr/">RappelConso</a>.</p>
+   <div class="read"><div class="big" id="total">…</div><span id="totalL">chargement des données…</span></div>
+  </div>
+  <div>
+   <p class="yl">Rappels publiés par année : cliquez pour filtrer</p>
+   <div class="years" id="years"></div>
+  </div>
+ </div>
+</header>
+
+<div class="band tools">
+ <div class="wrap">
+  <div class="row">
+   <input id="q" type="search" placeholder="Marque, produit, référence, motif…" aria-label="Rechercher">
+   <select id="risk" aria-label="Risque"><option value="">Tous les risques</option></select>
+   <select id="sort" aria-label="Tri"><option value="d">Plus récents</option><option value="a">Plus anciens</option><option value="b">Marque A→Z</option></select>
+   <button id="reset" type="button">Réinitialiser</button>
+  </div>
+  <div class="chips" id="cats"></div>
+ </div>
+</div>
+
+<main class="band main">
+ <div class="wrap">
+  <section>
+   <p class="status" id="status"></p>
+   <div class="list" id="list"></div>
+   <button class="more" id="more" type="button" hidden>Afficher plus</button>
+  </section>
+  <aside class="detail" id="detail" aria-live="polite"><p class="empty">Sélectionnez un rappel pour voir sa fiche.</p></aside>
+ </div>
+</main>
+
+<footer class="band foot">
+ <div class="wrap"><p>Source : RappelConso (DGCCRF / DGAL), jeu de données ouvert publié sur data.economie.gouv.fr. <span id="maj">Données mises à jour chaque jour.</span> Les informations officielles font foi : consultez toujours la fiche RappelConso avant d'agir.</p></div>
+</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cap=s=>s?s.charAt(0).toUpperCase()+s.slice(1):'';
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const risksOf=x=>x.ri.split(/\s*[|,;]\s*/).filter(Boolean);
+const fmt=d=>{const [y,m,j]=d.split('-');return `${j}/${m}/${y}`};
+const CATS={"alimentation":"Alimentation","automobiles et moyens de déplacement":"Automobiles et déplacements","bébés-enfants (hors alimentaire)":"Bébés et enfants","maison-habitat":"Maison et habitat","appareils électriques, outils":"Appareils électriques, outils","hygiène-beauté":"Hygiène et beauté","vêtements, mode, epi":"Vêtements, mode, EPI","autres":"Autres","sports-loisirs":"Sports et loisirs","equipements de communication":"Équipements de communication"};
+const st={q:'',cat:'',year:'',risk:'',sort:'d',n:40,sel:null};
+try{Object.assign(st,JSON.parse(localStorage.getItem('rappels-f')||'{}'),{n:40,sel:null})}catch(e){}
+let data=[],hits=[];
+
+const save=()=>{try{localStorage.setItem('rappels-f',JSON.stringify({q:st.q,cat:st.cat,year:st.year,risk:st.risk,sort:st.sort}))}catch(e){}};
+
+async function load(){
+ const r=await fetch('rappels.json');
+ const rd=r.body.getReader();let got=0,parts=[];
+ for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;$('#totalL').textContent=`chargement… ${(got/1e6).toFixed(1)} Mo reçus`}
+ const txt=new TextDecoder().decode(await new Blob(parts).arrayBuffer());
+ data=JSON.parse(txt).map(a=>({id:a[0],d:a[1],c:a[2],sc:a[3],b:a[4],l:a[5],ref:a[6],mo:a[7],ri:a[8],di:a[9],co:a[10],img:a[11]||''}));
+ for(const x of data){x.y=x.d.slice(0,4);x.k=norm([x.b,x.l,x.ref,x.mo,x.ri,x.sc,x.di].join(' '))}
+ $('#total').textContent=data.length.toLocaleString('fr-FR');
+ $('#totalL').textContent='produits rappelés depuis 2018';
+ const risks={};for(const x of data)for(const r of risksOf(x))if(r)risks[r]=(risks[r]||0)+1;
+ $('#risk').innerHTML+=Object.entries(risks).filter(e=>e[1]>=15).sort((a,b)=>b[1]-a[1]).map(([r,n])=>`<option value="${esc(r)}">${esc(cap(r))} (${n})</option>`).join('');
+ $('#q').value=st.q;$('#risk').value=st.risk;$('#sort').value=st.sort;
+ render();
+}
+
+function match(x,skip){
+ if(skip!=='cat'&&st.cat&&x.c!==st.cat)return false;
+ if(skip!=='year'&&st.year&&x.y!==st.year)return false;
+ if(st.risk&&!x.ri.includes(st.risk))return false;
+ if(st.q){for(const w of norm(st.q).split(/\s+/))if(w&&!x.k.includes(w))return false}
+ return true;
+}
+
+function render(){
+ save();
+ hits=data.filter(x=>match(x));
+ if(st.sort==='a')hits.sort((a,b)=>a.d.localeCompare(b.d));
+ else if(st.sort==='b')hits.sort((a,b)=>a.b.localeCompare(b.b,'fr'));
+ else hits.sort((a,b)=>b.d.localeCompare(a.d));
+ const cc={},yc={};
+ for(const x of data){if(match(x,'cat'))cc[x.c]=(cc[x.c]||0)+1;if(match(x,'year'))yc[x.y]=(yc[x.y]||0)+1}
+ const all=Object.values(cc).reduce((a,b)=>a+b,0);
+ $('#cats').innerHTML=`<button type="button" data-c="" aria-pressed="${!st.cat}">Toutes<b>${all.toLocaleString('fr-FR')}</b></button>`+Object.keys(CATS).map(c=>`<button type="button" data-c="${esc(c)}" aria-pressed="${st.cat===c}">${esc(CATS[c])}<b>${(cc[c]||0).toLocaleString('fr-FR')}</b></button>`).join('');
+ const ys=[...new Set(data.map(x=>x.y))].sort(),mx=Math.max(1,...ys.map(y=>yc[y]||0));
+ $('#years').innerHTML=ys.map(y=>`<button type="button" data-y="${y}" aria-pressed="${st.year===y}" title="${yc[y]||0} rappels en ${y}"><small>${(yc[y]||0)}</small><i style="height:${Math.max(2,(yc[y]||0)/mx*100)}%"></i>${y.slice(2)}</button>`).join('');
+ const f=[st.cat&&CATS[st.cat],st.year,st.risk&&cap(st.risk),st.q&&`« ${st.q} »`].filter(Boolean);
+ $('#status').textContent=`${hits.length.toLocaleString('fr-FR')} rappel${hits.length>1?'s':''}`+(f.length?` · ${f.join(' · ')}`:'');
+ const shown=hits.slice(0,st.n);
+ $('#list').innerHTML=shown.length?shown.map(x=>`<button type="button" class="item" data-id="${x.id}" aria-current="${st.sel===x.id}">${x.img?`<img class="th" src="${esc(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'th',textContent:'photo indisponible'}))">`:'<span class="th"><svg width="26" height="22" viewBox="0 0 26 22" aria-hidden="true"><path d="M3 5h5l2-3h6l2 3h5v15H3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="13" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>sans photo</span>'}<span><span class="m"><span>${fmt(x.d)}</span><span>${esc(cap(x.sc))}</span></span><strong>${esc(cap(x.l))}</strong><span class="m"><span>${esc(x.b.toUpperCase())}</span>${risksOf(x).length?`<span class="risk">${esc(cap(risksOf(x)[0]))}${risksOf(x).length>1?` +${risksOf(x).length-1}`:''}</span>`:''}</span></span></button>`).join(''):'<p class="empty">Aucun rappel ne correspond à ces critères.</p>';
+ $('#more').hidden=hits.length<=st.n;
+ $('#more').textContent=`Afficher plus (${(hits.length-st.n).toLocaleString('fr-FR')} restants)`;
+}
+
+function show(id){
+ const x=data.find(r=>r.id===id);if(!x)return;
+ st.sel=id;
+ for(const b of document.querySelectorAll('.item'))b.setAttribute('aria-current',+b.dataset.id===id);
+ const rows=[['Publié le',fmt(x.d)],['Catégorie',`${CATS[x.c]||cap(x.c)} › ${cap(x.sc)}`],['Marque',x.b.toUpperCase()],['Modèles / réf.',x.ref],['Motif',cap(x.mo)],['Risques',risksOf(x).map(cap).join(' · ')],['Distributeurs',cap(x.di)],['Que faire',x.co.split('|').map(cap).join(' · ')]].filter(r=>r[1]);
+ $('#detail').innerHTML=`<button id="back" type="button">← Retour à la liste</button><span class="risk">Rappel n° ${x.id}</span><h3>${esc(cap(x.l))}</h3>${x.img?`<img class="pic" src="${esc(x.img)}" alt="Photo du produit rappelé" referrerpolicy="no-referrer" onerror="this.remove()">`:'<span class="pic th"><svg width="26" height="22" viewBox="0 0 26 22" aria-hidden="true"><path d="M3 5h5l2-3h6l2 3h5v15H3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="13" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>sans photo</span>'}<dl>${rows.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl><a class="btn" href="https://rappel.conso.gouv.fr/fiche-rappel/${x.id}/interne" target="_blank" rel="noopener">Fiche officielle RappelConso</a>`;
+ $('#detail').classList.add('open');$('#detail').scrollTop=0;
+}
+
+let t;
+$('#q').addEventListener('input',e=>{clearTimeout(t);t=setTimeout(()=>{st.q=e.target.value.trim();st.n=40;render()},150)});
+$('#risk').addEventListener('change',e=>{st.risk=e.target.value;st.n=40;render()});
+$('#sort').addEventListener('change',e=>{st.sort=e.target.value;render()});
+$('#reset').addEventListener('click',()=>{Object.assign(st,{q:'',cat:'',year:'',risk:'',sort:'d',n:40});$('#q').value='';$('#risk').value='';$('#sort').value='d';render()});
+$('#cats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.cat=b.dataset.c;st.n=40;render()});
+$('#years').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.year=st.year===b.dataset.y?'':b.dataset.y;st.n=40;render()});
+$('#list').addEventListener('click',e=>{const b=e.target.closest('.item');if(b)show(+b.dataset.id)});
+$('#more').addEventListener('click',()=>{st.n+=40;render()});
+$('#detail').addEventListener('click',e=>{if(e.target.id==='back')$('#detail').classList.remove('open')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#detail').classList.remove('open')});
+fetch('meta.json').then(r=>r.json()).then(m=>{$('#maj').textContent=`Données mises à jour automatiquement chaque jour ; dernière mise à jour le ${fmt(m.maj)}.`}).catch(()=>{});
+load().catch(()=>{$('#totalL').textContent='Les données n\'ont pas pu être chargées.'});
+}
+</script>
+</body>
+</html>
