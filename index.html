@@ -78,6 +78,28 @@ select{min-height:46px;padding:0 10px;border:1px solid var(--line);border-radius
  .detail dl{grid-template-columns:minmax(0,1fr);gap:2px}
  .detail dd{margin-bottom:8px}
 }
+@media(max-width:700px){
+ .top{padding-block:18px}
+ .lead{font-size:15px;margin-top:8px}
+ .read{margin-top:10px;gap:10px}
+ .big{font-size:48px}
+ .years{height:70px}.years small{display:none}
+ .yl{margin-bottom:4px}
+ .tools{position:static;padding-block:10px}
+ .row{gap:8px}
+ #q{flex-basis:100%}
+ #risk{flex:1 1 0;padding:0 6px}
+ #sort{flex:0 0 108px;padding:0 6px}
+ #reset{flex:none}
+ #reset{padding:0 2px;font-size:15px}
+ .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px;padding-bottom:2px}
+ .chips::-webkit-scrollbar{display:none}
+ .chips button{flex:none}
+ .main{padding-top:14px}
+ .item{grid-template-columns:60px minmax(0,1fr)!important;gap:12px;padding:12px}
+ .item .th{width:60px;height:60px;font-size:11px}
+ .item strong{font-size:16px}
+}
 @media(prefers-reduced-motion:no-preference){.item{transition:border-color .15s}}
 </style>
 </head>
@@ -101,8 +123,8 @@ select{min-height:46px;padding:0 10px;border:1px solid var(--line);border-radius
   <div class="row">
    <input id="q" type="search" placeholder="Marque, produit, référence, motif…" aria-label="Rechercher">
    <select id="risk" aria-label="Risque"><option value="">Tous les risques</option></select>
-   <select id="sort" aria-label="Tri"><option value="d">Plus récents</option><option value="a">Plus anciens</option><option value="b">Marque A→Z</option></select>
-   <button id="reset" type="button">Réinitialiser</button>
+   <select id="sort" aria-label="Tri"><option value="d">Récents</option><option value="a">Anciens</option><option value="b">Marque A→Z</option></select>
+   <button id="reset" type="button">Effacer</button>
   </div>
   <div class="chips" id="cats"></div>
  </div>
