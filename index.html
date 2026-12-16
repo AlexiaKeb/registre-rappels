@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Registre des rappels produits</title>
-<meta name="description" content="Registre consultable des produits rappelés en France, alimentation comprise, d'après les données publiques RappelConso. Les données sont mises à jour chaque jour par GitHub Actions. On recherche par marque, produit ou référence, on filtre par catégorie, année et risque, et on ouvre la fiche de chaque rappel, avec une vignette photo du produit. Style tableau de contrôle acier avec alerte rouge, compteurs et barres par année. Aussi : base de rappels, recall tracker, product recall database.">
+<meta name="description" content="Registre consultable des produits rappelés en France, alimentation comprise, d'après les données publiques RappelConso. Les données sont mises à jour chaque jour par GitHub Actions et complétées en direct à l'ouverture ; la page s'ouvre sur les rappels de l'année en cours. On recherche par marque, produit ou référence, on filtre par catégorie, année et risque, et on ouvre la fiche de chaque rappel, avec une vignette photo du produit. Style tableau de contrôle acier avec alerte rouge, compteurs et barres par année. Aussi : base de rappels, recall tracker, product recall database.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -155,8 +155,18 @@ const risksOf=x=>x.ri.split(/\s*[|,;]\s*/).filter(Boolean);
 const fmt=d=>{const [y,m,j]=d.split('-');return `${j}/${m}/${y}`};
 const CATS={"alimentation":"Alimentation","automobiles et moyens de déplacement":"Automobiles et déplacements","bébés-enfants (hors alimentaire)":"Bébés et enfants","maison-habitat":"Maison et habitat","appareils électriques, outils":"Appareils électriques, outils","hygiène-beauté":"Hygiène et beauté","vêtements, mode, epi":"Vêtements, mode, EPI","autres":"Autres","sports-loisirs":"Sports et loisirs","equipements de communication":"Équipements de communication"};
 const st={q:'',cat:'',year:'',risk:'',sort:'d',n:40,sel:null};
-try{Object.assign(st,JSON.parse(localStorage.getItem('rappels-f')||'{}'),{n:40,sel:null})}catch(e){}
 let data=[],hits=[];
+const today=(t=>`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`)(new Date());
+const prep=x=>{x.y=x.d.slice(0,4);x.k=norm([x.b,x.l,x.ref,x.mo,x.ri,x.sc,x.di].join(' '));return x};
+const fromApi=r=>{const g=k=>String(r[k]??'').replace(/\s+/g,' ').trim();const img=g('liens_vers_les_images').split('|')[0].trim();return prep({id:r.id,d:g('date_publication').slice(0,10),c:g('categorie_produit'),sc:g('sous_categorie_produit'),b:g('marque_produit'),l:g('libelle'),ref:g('modeles_ou_references'),mo:g('motif_rappel'),ri:g('risques_encourus'),di:g('distributeurs'),co:g('conduites_a_tenir_par_le_consommateur'),img:img.startsWith('https://rappel.conso.gouv.fr/')?img:''})};
+async function live(){
+ const last=data.reduce((m,x)=>x.d>m?x.d:m,'');
+ const u='https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records?order_by=date_publication%20desc&limit=100&where='+encodeURIComponent(`date_publication>=date'${last}'`);
+ const j=await(await fetch(u)).json();
+ const have=new Set(data.map(x=>x.id));let n=0;
+ for(const r of j.results||[]){if(r.id==null||have.has(r.id))continue;have.add(r.id);data.push(fromApi(r));n++}
+ return n;
+}
 
 const save=()=>{try{localStorage.setItem('rappels-f',JSON.stringify({q:st.q,cat:st.cat,year:st.year,risk:st.risk,sort:st.sort}))}catch(e){}};
 
@@ -166,13 +176,15 @@ async function load(){
  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;$('#totalL').textContent=`chargement… ${(got/1e6).toFixed(1)} Mo reçus`}
  const txt=new TextDecoder().decode(await new Blob(parts).arrayBuffer());
  data=JSON.parse(txt).map(a=>({id:a[0],d:a[1],c:a[2],sc:a[3],b:a[4],l:a[5],ref:a[6],mo:a[7],ri:a[8],di:a[9],co:a[10],img:a[11]||''}));
- for(const x of data){x.y=x.d.slice(0,4);x.k=norm([x.b,x.l,x.ref,x.mo,x.ri,x.sc,x.di].join(' '))}
+ data.forEach(prep);
  $('#total').textContent=data.length.toLocaleString('fr-FR');
  $('#totalL').textContent='produits rappelés depuis 2018';
  const risks={};for(const x of data)for(const r of risksOf(x))if(r)risks[r]=(risks[r]||0)+1;
  $('#risk').innerHTML+=Object.entries(risks).filter(e=>e[1]>=15).sort((a,b)=>b[1]-a[1]).map(([r,n])=>`<option value="${esc(r)}">${esc(cap(r))} (${n})</option>`).join('');
- $('#q').value=st.q;$('#risk').value=st.risk;$('#sort').value=st.sort;
+ const ys=new Set(data.map(x=>x.y)),cy=today.slice(0,4);
+ st.year=ys.has(cy)?cy:[...ys].sort().pop();st.sort='d';
  render();
+ live().then(n=>{if(n){$('#total').textContent=data.length.toLocaleString('fr-FR');render()}$('#maj').textContent=`Données à jour au ${fmt(today)}`+(n?` (dont ${n} rappel${n>1?'s':''} récupéré${n>1?'s':''} en direct sur RappelConso).`:'.')}).catch(()=>{});
 }
 
 function match(x,skip){
@@ -223,7 +235,7 @@ $('#list').addEventListener('click',e=>{const b=e.target.closest('.item');if(b)s
 $('#more').addEventListener('click',()=>{st.n+=40;render()});
 $('#detail').addEventListener('click',e=>{if(e.target.id==='back')$('#detail').classList.remove('open')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#detail').classList.remove('open')});
-fetch('meta.json').then(r=>r.json()).then(m=>{$('#maj').textContent=`Données mises à jour automatiquement chaque jour ; dernière mise à jour le ${fmt(m.maj)}.`}).catch(()=>{});
+fetch('meta.json').then(r=>r.json()).then(m=>{if(!$('#maj').textContent.startsWith('Données à jour'))$('#maj').textContent=`Données mises à jour automatiquement chaque jour ; dernière mise à jour le ${fmt(m.maj)}.`}).catch(()=>{});
 load().catch(()=>{$('#totalL').textContent='Les données n\'ont pas pu être chargées.'});
 }
 </script>
