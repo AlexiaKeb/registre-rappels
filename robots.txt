@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://alexiakeb.github.io/registre-rappels/sitemap.xml

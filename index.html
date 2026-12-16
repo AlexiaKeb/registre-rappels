@@ -3,8 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Registre des rappels produits</title>
-<meta name="description" content="Registre consultable des produits rappelés en France, alimentation comprise, d'après les données publiques RappelConso. Les données sont mises à jour chaque jour par GitHub Actions et complétées en direct à l'ouverture ; la page s'ouvre sur les rappels de l'année en cours. On recherche par marque, produit ou référence, on filtre par catégorie, année et risque, et on ouvre la fiche de chaque rappel, avec une vignette photo du produit. Style tableau de contrôle acier avec alerte rouge, compteurs et barres par année. Aussi : base de rappels, recall tracker, product recall database.">
+<title>Rappels produits en France : registre RappelConso à jour</title>
+<meta name="description" content="Tous les rappels de produits en France (alimentation, auto, bébé, électroménager…) d'après RappelConso, mis à jour chaque jour. Recherche par marque, produit ou référence.">
+<link rel="canonical" href="https://alexiakeb.github.io/registre-rappels/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="Registre des rappels produits">
+<meta property="og:title" content="Rappels produits en France : registre RappelConso à jour">
+<meta property="og:description" content="Tous les rappels de produits en France (alimentation, auto, bébé, électroménager…) d'après RappelConso, mis à jour chaque jour. Recherche par marque, produit ou référence.">
+<meta property="og:url" content="https://alexiakeb.github.io/registre-rappels/">
+<meta property="og:image" content="https://alexiakeb.github.io/registre-rappels/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Registre des rappels produits en France">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Rappels produits en France : registre RappelConso à jour">
+<meta name="twitter:description" content="Tous les rappels de produits en France (alimentation, auto, bébé, électroménager…) d'après RappelConso, mis à jour chaque jour. Recherche par marque, produit ou référence.">
+<meta name="twitter:image" content="https://alexiakeb.github.io/registre-rappels/og-image.png">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "WebSite", "name": "Registre des rappels produits", "url": "https://alexiakeb.github.io/registre-rappels/", "inLanguage": "fr-FR", "description": "Tous les rappels de produits en France (alimentation, auto, bébé, électroménager…) d'après RappelConso, mis à jour chaque jour. Recherche par marque, produit ou référence.", "potentialAction": {"@type": "SearchAction", "target": "https://alexiakeb.github.io/registre-rappels/?q={search_term_string}", "query-input": "required name=search_term_string"}}, {"@context": "https://schema.org", "@type": "Dataset", "name": "Rappels de produits en France (RappelConso)", "description": "Liste des produits alimentaires et manufacturés rappelés en France, publiée par la DGCCRF et la DGAL sur RappelConso, reprise et mise à jour quotidiennement.", "url": "https://alexiakeb.github.io/registre-rappels/", "inLanguage": "fr-FR", "isAccessibleForFree": true, "license": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/", "creator": {"@type": "GovernmentOrganization", "name": "DGCCRF / DGAL – RappelConso", "url": "https://rappel.conso.gouv.fr/"}, "isBasedOn": "https://data.economie.gouv.fr/explore/dataset/rappelconso-v2-gtin-espaces/", "spatialCoverage": "France", "distribution": {"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://alexiakeb.github.io/registre-rappels/rappels.json"}}]</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -154,7 +171,7 @@ select{min-height:46px;padding:0 10px;border:1px solid var(--line);border-radius
 </main>
 
 <footer class="band foot">
- <div class="wrap"><p>Source : RappelConso (DGCCRF / DGAL), jeu de données ouvert publié sur data.economie.gouv.fr. <span id="maj">Données mises à jour chaque jour.</span> Les informations officielles font foi : consultez toujours la fiche RappelConso avant d'agir.</p></div>
+ <div class="wrap"><p>Ce registre recense les rappels de produits publiés en France : produits alimentaires (listeria, salmonelle, allergènes non déclarés, corps étrangers…), véhicules et moyens de déplacement, articles pour bébés et enfants, jouets, appareils électriques, cosmétiques, vêtements et équipements de protection. Pour chaque rappel : la date, la marque, les modèles ou lots concernés, le motif, les risques et la conduite à tenir.</p><p style="margin-top:8px">Source : RappelConso (DGCCRF / DGAL), jeu de données ouvert publié sur data.economie.gouv.fr. <span id="maj">Données mises à jour chaque jour.</span> Les informations officielles font foi : consultez toujours la fiche RappelConso avant d'agir.</p></div>
 </footer>
 
 <script>
@@ -195,6 +212,7 @@ async function load(){
  $('#risk').innerHTML+=Object.entries(risks).filter(e=>e[1]>=15).sort((a,b)=>b[1]-a[1]).map(([r,n])=>`<option value="${esc(r)}">${esc(cap(r))} (${n})</option>`).join('');
  const ys=new Set(data.map(x=>x.y)),cy=today.slice(0,4);
  st.year=ys.has(cy)?cy:[...ys].sort().pop();st.sort='d';
+ const qp=new URLSearchParams(location.search).get('q');if(qp){st.q=qp.trim();st.year='';$('#q').value=st.q}
  render();
  live().then(n=>{if(n){$('#total').textContent=data.length.toLocaleString('fr-FR');render()}$('#maj').textContent=`Données à jour au ${fmt(today)}`+(n?` (dont ${n} rappel${n>1?'s':''} récupéré${n>1?'s':''} en direct sur RappelConso).`:'.')}).catch(()=>{});
 }
