@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Statistiques – Registre des rappels</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#0d0f11">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--red:#e8251a;--ink:#0d0f11;--mute:#4a535b;--line:#dfe4e8;--soft:#eef1f3;--bg:#e6eaed}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:hidden}
+.top{background:#0d0f11;color:#fff}
+.w{max-width:980px;margin:0 auto;padding:18px}
+.top .w{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.b{display:flex;align-items:center;gap:10px;font:800 20px/1.2 "Inter Tight",Inter,sans-serif}
+.b img{width:36px;height:36px}
+.mute{color:var(--mute);font-size:14px}
+.top .mute{color:#b9c2c9}
+h2{font:800 22px/1.2 "Inter Tight",Inter,sans-serif;margin:32px 0 8px}
+.help{font-size:14px;color:var(--mute);margin:0 0 10px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.k,.card{background:#fff;border-radius:14px;padding:16px 18px;border:1px solid var(--line)}
+.k .l{color:var(--mute);font-size:14px}
+.k .n{font:800 34px/1.15 "Inter Tight",Inter,sans-serif;margin:2px 0}
+.k .s{font-size:13px;color:var(--mute)}
+.card+.card,.kpis+.card{margin-top:12px}
+.sum{background:#0d0f11;color:#fff;font-size:17px;border:0}.sum p{margin:6px 0}.sum b{color:#ff6b61}
+.chart svg{width:100%;height:auto;display:block}
+.bar{margin:10px 0}.bar>div:first-child{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.bar i{display:block;height:10px;background:var(--red);border-radius:5px;min-width:2px}
+.bar .t{height:10px;background:var(--soft);border-radius:5px;margin-top:4px}
+ol{margin:0;padding-left:22px}ol li{padding:6px 0;border-bottom:1px solid var(--line)}ol li:last-child{border:0}
+ol a{color:var(--ink)}
+button,input{font:inherit;min-height:46px;border-radius:10px}
+button{border:0;cursor:pointer;background:var(--red);color:#fff;font-weight:700;padding:0 18px}
+button.sec{background:#fff;color:var(--ink);border:1px solid var(--line)}
+input{border:2px solid var(--ink);padding:0 12px;width:100%;background:#fff}
+.gate{max-width:460px;margin:40px auto}
+.row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.err{color:#b3170f}
+code{background:var(--soft);padding:2px 6px;border-radius:5px;font-size:13px;word-break:break-all}
+@media(max-width:420px){.k{padding:14px}.k .n{font-size:28px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="w"><div class="b"><img src="../favicon.svg" alt="">Statistiques du registre</div><div class="mute" id="who"></div></div></header>
+<div class="w" id="main"><p class="mute">Chargement…</p></div>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js';
+import {getFirestore,collection,query,orderBy,limit,getDocs} from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
+import {getAuth,onAuthStateChanged,sendSignInLinkToEmail,isSignInWithEmailLink,signInWithEmailLink,signOut} from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
+const app=initializeApp({apiKey:'AIzaSyDuiP7IE98Eqyd-SYTAMx4MFq_On2QHuMs',authDomain:'registre-des-rappels.firebaseapp.com',projectId:'registre-des-rappels',appId:'1:772342120860:web:048e7d7b61b636d20cc859'});
+const db=getFirestore(app),auth=getAuth(app);auth.languageCode='fr';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=n=>new Intl.NumberFormat('fr-FR').format(n),s=n=>n>1?'s':'';
+const pad=n=>String(n).padStart(2,'0'),ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const PAGE=location.origin+location.pathname,SITE=PAGE.replace(/admin\/(index\.html)?$/,'');
+const mem=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+
+function gate(msg,ask){
+  $('main').innerHTML=`<div class="gate card"><b>Accès réservé</b>
+  <p class="mute">${ask?"Confirmez l'adresse e-mail qui a reçu le lien.":'Entrez votre adresse : vous recevrez un lien de connexion par e-mail, sans mot de passe. Ouvrez-le dans ce même navigateur.'}</p>
+  <input id="em" type="email" autocomplete="email" aria-label="Adresse e-mail" value="${esc(mem('rr-mail')||'')}"><div class="row"><button id="send">${ask?'Me connecter':'Recevoir le lien'}</button></div>
+  <p id="msg" class="mute ${msg?'err':''}" role="status">${esc(msg||'')}</p></div>`;
+  $('send').onclick=async()=>{const em=$('em').value.trim();if(!em)return;mem('rr-mail',em);
+    if(ask)return enter(em);
+    try{await sendSignInLinkToEmail(auth,em,{url:PAGE,handleCodeInApp:true});$('msg').className='mute';$('msg').textContent='Lien envoyé. Pensez à regarder dans les spams.'}
+    catch(e){console.error(e);$('msg').className='mute err';$('msg').textContent='Envoi impossible : '+(e.code||e.message)}};
+}
+const isLink=()=>isSignInWithEmailLink(auth,location.href);
+async function enter(em){
+  try{await signInWithEmailLink(auth,em,location.href);history.replaceState(null,'',PAGE);load()}
+  catch(e){console.error(e);history.replaceState(null,'',PAGE);gate('Ce lien a expiré, a déjà servi ou ne correspond pas à cette adresse. Demandez-en un nouveau.')}
+}
+
+function bars(data,{h=190,color='#e8251a',label=x=>x}={}){
+  const W=Math.round(Math.min(900,Math.max(280,$('main').clientWidth-74))),pl=30,pb=28,pt=16,n=data.length,max=Math.max(1,...data.map(d=>d.v)),bw=(W-pl-8)/n;
+  const step=Math.max(1,Math.ceil(max/4)),top=step*Math.ceil(max/step),every=Math.ceil(n/(W<500?6:12));let g='';
+  for(let t=0;t<=top;t+=step){const y=pt+(h-pt-pb)*(1-t/top);g+=`<line x1="${pl}" x2="${W-4}" y1="${y}" y2="${y}" stroke="#dfe4e8"/><text x="${pl-7}" y="${y+4}" font-size="12" text-anchor="end" fill="#4a535b">${t}</text>`}
+  return `<svg viewBox="0 0 ${W} ${h}" role="img" aria-label="Graphique en barres">${g}${data.map((d,i)=>{const bh=(h-pt-pb)*d.v/top,x=pl+i*bw,y=h-pb-bh;return `<rect x="${x+bw*.15}" y="${y}" width="${bw*.7}" height="${bh}" rx="3" fill="${color}"><title>${esc(label(d.k))} : ${d.v}</title></rect>`+(d.v&&bw>=16?`<text x="${x+bw/2}" y="${y-4}" font-size="11" font-weight="700" text-anchor="middle">${d.v}</text>`:'')+(i%every===0?`<text x="${x+bw/2}" y="${h-8}" font-size="12" text-anchor="middle" fill="#4a535b">${esc(label(d.k))}</text>`:'')}).join('')}</svg>`;
+}
+
+async function names(ids){
+  if(!ids.length)return {};
+  try{const r=await fetch('https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records?limit=20&select=id,libelle,marque_produit&where='+encodeURIComponent(`id in (${ids.join(',')})`));
+    const m={};for(const x of (await r.json()).results||[])m[x.id]=[x.libelle,x.marque_produit].filter(Boolean).join(' · ');return m}catch(e){return {}}
+}
+
+async function load(){
+  $('main').innerHTML='<p class="mute">Calcul des chiffres…</p>';
+  const all={},top=[];
+  try{
+    const [a,b]=await Promise.all([getDocs(collection(db,'stats')),getDocs(query(collection(db,'fiches'),orderBy('n','desc'),limit(10)))]);
+    a.forEach(d=>{all[d.id]=d.data()});b.forEach(d=>top.push({id:d.id,n:d.data().n}));
+  }catch(e){console.error(e);
+    if(e.code!=='permission-denied'){$('main').innerHTML='<div class="card"><b>Les chiffres n\'ont pas pu être chargés.</b><p class="mute">Vérifiez la connexion internet, puis rechargez la page.</p></div>';return}
+    refus=true;await signOut(auth);return}
+  mem('rr-moi','1'); // l'appareil qui consulte les statistiques n'est jamais compté
+  render(all,top,await names(top.map(t=>t.id)));
+}
+let refus=false;
+
+function render(all,top,nom){
+  const days=[];for(let i=29;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(ymd(d))}
+  const add=(ks,f)=>ks.reduce((t,k)=>t+((all[k]||{})[f]||0),0),S=f=>add(days,f),T=f=>add(Object.keys(all),f);
+  const w1=days.slice(-7),w0=days.slice(-14,-7),v7=add(w1,'v'),v0=add(w0,'v'),dep=Object.keys(all).sort()[0];
+  const p=v0?Math.round((v7-v0)/v0*100):null,trend=p===null?'':p>0?`, en hausse de ${p} %`:p<0?`, en baisse de ${-p} %`:', stable';
+  const pc=(a,b)=>b?Math.round(a/b*100)+' %':'—';
+  const K=(l,n,t='')=>`<div class="k"><div class="l">${l}</div><div class="n">${n}</div><div class="s">${t}</div></div>`;
+  const dev=S('d_ios')+S('d_and')+S('d_desk'),nr=S('n')+S('r'),clics=S('ad_c')+S('ad_t');
+  const SRC=[['google','Google et moteurs de recherche'],['fb','Facebook et Messenger'],['insta','Instagram'],['wa','WhatsApp'],['app',"Icône sur l'écran d'accueil"],['other','Autre site'],['direct','Accès direct ou inconnu']].map(([k,l])=>({l,n:S('s_'+k)})).filter(x=>x.n).sort((a,b)=>b.n-a.n),mx=Math.max(1,...SRC.map(x=>x.n));
+  $('main').innerHTML=`
+  <div class="card sum"><p><b>${nf(v7)}</b> visite${s(v7)} ces 7 derniers jours${trend}${trend?" par rapport à la semaine d'avant":''}.</p>
+  <p><b>${nf(S('f'))}</b> fiche${s(S('f'))} de rappel ouverte${s(S('f'))} en 30 jours.</p>
+  <p>La pub Agent Estimation a reçu <b>${nf(clics)}</b> clic${s(clics)} en 30 jours.</p></div>
+  <h2>Fréquentation</h2><p class="help">Une visite = un appareil qui ouvre le site dans la journée (10 ouvertures comptent pour 1).</p>
+  <div class="kpis">${K("Aujourd'hui",nf(add(days.slice(-1),'v')))}${K('7 derniers jours',nf(v7))}${K('30 derniers jours',nf(S('v')))}${K('Depuis le début',nf(T('v')),dep?'depuis le '+dep.split('-').reverse().join('/'):'')}</div>
+  <div class="card chart"><div class="mute">Visites par jour, sur 30 jours</div>${bars(days.map(k=>({k,v:add([k],'v')})),{label:k=>k.slice(8)+'/'+k.slice(5,7)})}</div>
+  <h2>Est-ce que les gens reviennent ?</h2><p class="help">Sur 30 jours, sauf mention contraire.</p>
+  <div class="kpis">${K('Nouveaux visiteurs',nf(S('n')),'ouvrent le site pour la première fois')}${K('Visites de retour',pc(S('r'),nr),"viennent d'appareils déjà venus un autre jour")}${K('Appareils fidèles',nf(T('fid')),'venus au moins 2 jours, depuis le début')}</div>
+  <h2>D'où viennent les visiteurs ?</h2><p class="help">Sur 30 jours. Un lien ouvert depuis un SMS ou WhatsApp apparaît souvent en « Accès direct ».</p>
+  <div class="card">${SRC.map(x=>`<div class="bar"><div><span>${x.l}</span><b>${nf(x.n)}</b></div><div class="t"><i style="width:${x.n/mx*100}%"></i></div></div>`).join('')||'<span class="mute">Pas encore de visite enregistrée.</span>'}</div>
+  <h2>Sur quoi le consulte-t-on ?</h2><p class="help">Sur 30 jours.</p>
+  <div class="kpis">${K('iPhone / iPad',pc(S('d_ios'),dev))}${K('Android',pc(S('d_and'),dev))}${K('Ordinateur',pc(S('d_desk'),dev))}${K("Depuis l'icône",pc(S('m_app'),S('m_app')+S('m_web')),"ajoutée à l'écran d'accueil")}</div>
+  <div class="card chart"><div class="mute">Heure de la première ouverture de la journée</div>${bars([...Array(24)].map((_,h)=>({k:pad(h),v:S('h_'+pad(h))})),{color:'#4a535b',label:k=>+k+'h'})}</div>
+  <h2>Ce qu'ils font sur le site</h2><p class="help">Sur 30 jours. Le texte des recherches n'est jamais enregistré.</p>
+  <div class="kpis">${K('Recherches',nf(S('q')))}${K('Fiches ouvertes',nf(S('f')))}${K('Visites du registre',nf(S('p_reg')))}${K('Visites de la présentation',nf(S('p_pres')))}</div>
+  <div class="card"><b>Rappels les plus consultés</b> <span class="mute">depuis le début</span>${top.length?`<ol>${top.map(t=>`<li><a href="https://rappel.conso.gouv.fr/fiche-rappel/${esc(t.id)}/interne" target="_blank" rel="noopener">${esc(nom[t.id]||'Rappel n° '+t.id)}</a> <span class="mute">${nf(t.n)} ouverture${s(t.n)}</span></li>`).join('')}</ol>`:'<p class="mute">Aucune fiche ouverte pour le moment.</p>'}</div>
+  <h2>Pub Agent Estimation</h2><p class="help">Sur 30 jours.</p>
+  <div class="kpis">${K('Affichages',nf(S('ad_v')))}${K('Clics « Estimer mon bien »',nf(S('ad_c')))}${K('Clics sur le téléphone',nf(S('ad_t')))}${K('Taux de clic',pc(clics,S('ad_v')))}</div>
+  <h2>Vos appareils</h2><div class="card"><p style="margin-top:0">Cet appareil n'est pas compté. Pour en exclure un autre, ouvrez-y une fois cette adresse :</p><code>${esc(SITE)}?moi</code></div>
+  <div class="row"><button id="reload">Actualiser</button><button class="sec" id="out">Se déconnecter</button></div>`;
+  $('reload').onclick=load;$('out').onclick=()=>signOut(auth);
+}
+
+if(isLink()){const em=mem('rr-mail');em?enter(em):gate('',true)}
+onAuthStateChanged(auth,u=>{$('who').textContent=u?.email||'';if(isLink())return;if(u)return load();gate(refus?"Cette adresse n'a pas accès aux statistiques.":'');refus=false});
+</script>
+</body>
+</html>
