@@ -2,7 +2,7 @@
 
 Registre consultable de tous les produits rappelés en France (alimentaires et manufacturés), d'après les données publiques [RappelConso](https://rappel.conso.gouv.fr/) publiées sur [data.economie.gouv.fr](https://data.economie.gouv.fr/explore/dataset/rappelconso-v2-gtin-espaces/).
 
-**Site :** https://alexiakeb.github.io/registre-rappels/
+**Site :** https://registredesrappels.fr/
 
 ## Fonctionnement
 
