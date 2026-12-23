@@ -171,7 +171,7 @@ select{min-height:46px;padding:0 10px;border:1px solid var(--line);border-radius
 </main>
 
 <footer class="band foot">
- <div class="wrap"><p>Ce registre recense les rappels de produits publiés en France : produits alimentaires (listeria, salmonelle, allergènes non déclarés, corps étrangers…), véhicules et moyens de déplacement, articles pour bébés et enfants, jouets, appareils électriques, cosmétiques, vêtements et équipements de protection. Pour chaque rappel : la date, la marque, les modèles ou lots concernés, le motif, les risques et la conduite à tenir.</p><p style="margin-top:8px">Source : RappelConso (DGCCRF / DGAL), jeu de données ouvert publié sur data.economie.gouv.fr. <span id="maj">Données mises à jour chaque jour.</span> Les informations officielles font foi : consultez toujours la fiche RappelConso avant d'agir. <a href="presentation/">Présentation de l'appli</a></p></div>
+ <div class="wrap"><p>Ce registre recense les rappels de produits publiés en France : produits alimentaires (listeria, salmonelle, allergènes non déclarés, corps étrangers…), véhicules et moyens de déplacement, articles pour bébés et enfants, jouets, appareils électriques, cosmétiques, vêtements et équipements de protection. Pour chaque rappel : la date, la marque, les modèles ou lots concernés, le motif, les risques et la conduite à tenir.</p><p style="margin-top:8px">Source : RappelConso (DGCCRF / DGAL), jeu de données ouvert publié sur data.economie.gouv.fr. <span id="maj">Données mises à jour chaque jour.</span> Les informations officielles font foi : consultez toujours la fiche RappelConso avant d'agir. <a href="presentation/">Présentation de l'appli</a></p><p style="margin-top:8px">© 2026 Registre des rappels produits · <a href="mentions-legales/">Mentions légales</a> · <a href="confidentialite/">Politique de confidentialité</a> · <a href="cgu/">CGU</a> · Mesure d'audience anonyme : <a href="?moi">ne pas être compté</a></p></div>
 </footer>
 
 <script>
@@ -269,6 +269,7 @@ fetch('meta.json').then(r=>r.json()).then(m=>{if(!$('#maj').textContent.startsWi
 load().catch(()=>{$('#totalL').textContent='Les données n\'ont pas pu être chargées.'});
 }
 </script>
+<script src="stats.js" defer></script>
 <script src="https://chacunsapart-app.fr/ae/pub.js" data-source="registre-rappels" defer></script>
 </body>
 </html>
