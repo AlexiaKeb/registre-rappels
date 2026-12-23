@@ -74,7 +74,13 @@ select{min-height:46px;padding:0 10px;border:1px solid var(--line);border-radius
 .item{display:grid!important;grid-template-columns:72px minmax(0,1fr);gap:14px;align-items:start}
 .th{width:72px;height:72px;border-radius:6px;background:var(--chip);object-fit:contain;display:flex;flex-direction:column;gap:3px;align-items:center;justify-content:center;border:1px dashed var(--line);color:var(--mute);font-size:12px;text-align:center;line-height:1.2}
 .pic.th{width:160px;height:160px;max-width:100%;font-size:14px}
-.pic{display:block;width:100%;max-width:160px;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:8px;margin:12px 0 4px}
+.pic{display:block;width:100%;max-width:260px;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:8px;margin:12px 0 4px}
+.gal{position:relative;max-width:260px;margin:12px 0 4px;touch-action:pan-y}
+.gal .pic{margin:0}
+.gal button{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;padding:0;border:0;border-radius:50%;background:rgba(13,15,17,.72);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.gal button:hover{background:var(--red)}
+.gal .prev{left:6px}.gal .next{right:6px}
+.gal .cpt{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);background:rgba(13,15,17,.72);color:#fff;border-radius:999px;padding:1px 10px;font-size:13px;font-weight:600;white-space:nowrap}
 .item .m{display:flex;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
 .item strong{display:block;font-size:17px;margin:4px 0 2px;line-height:1.3}
 .risk{display:inline-block;background:var(--redbg);color:light-dark(#9c140c,#ff8a80);border-radius:4px;padding:1px 7px;font-size:13px;font-weight:500}
@@ -250,8 +256,38 @@ function show(id){
  st.sel=id;
  for(const b of document.querySelectorAll('.item'))b.setAttribute('aria-current',+b.dataset.id===id);
  const rows=[['Publié le',fmt(x.d)],['Catégorie',`${CATS[x.c]||cap(x.c)} › ${cap(x.sc)}`],['Marque',x.b.toUpperCase()],['Modèles / réf.',x.ref],['Motif',cap(x.mo)],['Risques',risksOf(x).map(cap).join(' · ')],['Distributeurs',cap(x.di)],['Que faire',x.co.split('|').map(cap).join(' · ')]].filter(r=>r[1]);
- $('#detail').innerHTML=`<button id="back" type="button">← Retour à la liste</button><span class="risk">Rappel n° ${x.id}</span><h3>${esc(cap(x.l))}</h3>${x.img?`<img class="pic" src="${esc(x.img)}" alt="Photo du produit rappelé" referrerpolicy="no-referrer" onerror="this.remove()">`:'<span class="pic th"><svg width="26" height="22" viewBox="0 0 26 22" aria-hidden="true"><path d="M3 5h5l2-3h6l2 3h5v15H3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="13" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>sans photo</span>'}<dl>${rows.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl><a class="btn" href="https://rappel.conso.gouv.fr/fiche-rappel/${x.id}/interne" target="_blank" rel="noopener">Fiche officielle RappelConso</a>`;
+ $('#detail').innerHTML=`<button id="back" type="button">← Retour à la liste</button><span class="risk">Rappel n° ${x.id}</span><h3>${esc(cap(x.l))}</h3>${x.img?`<div class="gal" id="gal"><img class="pic" src="${esc(x.img)}" alt="Photo du produit rappelé" referrerpolicy="no-referrer"></div>`:'<span class="pic th"><svg width="26" height="22" viewBox="0 0 26 22" aria-hidden="true"><path d="M3 5h5l2-3h6l2 3h5v15H3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="13" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>sans photo</span>'}<dl>${rows.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl><a class="btn" href="https://rappel.conso.gouv.fr/fiche-rappel/${x.id}/interne" target="_blank" rel="noopener">Fiche officielle RappelConso</a>`;
  $('#detail').classList.add('open');$('#detail').scrollTop=0;
+ if(x.img)gallery(x);
+}
+
+// Photos d'une fiche : la première est déjà connue, les autres sont demandées à RappelConso à l'ouverture
+const IMG='https://rappel.conso.gouv.fr/';
+async function gallery(x){
+ const g=$('#gal'),im=g.querySelector('img');let i=0,ph=x.ph||[x.img];
+ const draw=()=>{
+  im.src=ph[i];im.alt=ph.length>1?`Photo ${i+1} sur ${ph.length} du produit rappelé`:'Photo du produit rappelé';
+  if(ph.length<2){g.querySelectorAll('button,.cpt').forEach(e=>e.remove());return}
+  if(!g.querySelector('.cpt'))g.insertAdjacentHTML('beforeend',['prev','next'].map(c=>`<button type="button" class="${c}" aria-label="Photo ${c==='prev'?'précédente':'suivante'}"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="${c==='prev'?'M12.5 4l-6 6 6 6':'M7.5 4l6 6-6 6'}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`).join('')+'<span class="cpt"></span>');
+  g.querySelector('.cpt').textContent=`${i+1} / ${ph.length}`;
+ };
+ const go=n=>{if(ph.length>1){i=(i+n+ph.length)%ph.length;draw()}};
+ g.go=go;
+ g.onclick=e=>{const b=e.target.closest('button');if(b)go(b.className==='next'?1:-1)};
+ let x0=null;
+ g.addEventListener('touchstart',e=>{x0=e.touches.length===1?e.touches[0].clientX:null},{passive:true});
+ g.addEventListener('touchend',e=>{if(x0===null)return;const d=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(d)>40)go(d<0?1:-1)});
+ im.onerror=()=>{ph=ph.filter((_,k)=>k!==i);if(!ph.length){g.remove();return}i%=ph.length;draw()};
+ if(!x.ph){
+  try{
+   const j=await(await fetch('https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records?select=liens_vers_les_images&limit=1&where=id%3D'+x.id)).json();
+   const l=String(j.results?.[0]?.liens_vers_les_images||'').split('|').map(s=>s.trim()).filter(s=>s.startsWith(IMG));
+   x.ph=[...new Set([x.img,...l])];
+  }catch(e){return}
+  if(!g.isConnected||x.ph.length<2)return;
+  ph=x.ph;i=0;
+ }
+ if(ph.length>1)draw();
 }
 
 let t;
@@ -264,7 +300,10 @@ $('#years').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 $('#list').addEventListener('click',e=>{const b=e.target.closest('.item');if(b)show(+b.dataset.id)});
 $('#more').addEventListener('click',()=>{st.n+=40;render()});
 $('#detail').addEventListener('click',e=>{if(e.target.id==='back')$('#detail').classList.remove('open')});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#detail').classList.remove('open')});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape')$('#detail').classList.remove('open');
+ if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&!e.target.closest?.('input,select,textarea'))$('#gal')?.go?.(e.key==='ArrowRight'?1:-1);
+});
 fetch('meta.json').then(r=>r.json()).then(m=>{if(!$('#maj').textContent.startsWith('Données à jour'))$('#maj').textContent=`Données mises à jour automatiquement chaque jour ; dernière mise à jour le ${fmt(m.maj)}.`}).catch(()=>{});
 load().catch(()=>{$('#totalL').textContent='Les données n\'ont pas pu être chargées.'});
 }
