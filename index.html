@@ -85,12 +85,13 @@ select{min-height:46px;padding:0 10px;border:1px solid var(--line);border-radius
 .gal .cpt{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);background:rgba(13,15,17,.72);color:#fff;border-radius:999px;padding:1px 10px;font-size:13px;font-weight:600;white-space:nowrap}
 .item .m{display:flex;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
 .mq{font-weight:700;color:var(--ink)}
-.item .mq{font-size:14px;overflow-wrap:anywhere}
-.item strong{display:block;font-weight:400;font-size:17px;margin:4px 0 2px;line-height:1.3}
+.item .mq{display:block;font-size:19px;line-height:1.2;margin:5px 0 2px;overflow-wrap:anywhere}
+.detail .mqt{font-size:28px;line-height:1.1;margin:10px 0 2px;overflow-wrap:anywhere}
+.item .pr{display:block;font-size:15px;color:var(--mute);margin:0 0 6px;line-height:1.35}
 .risk{display:inline-block;background:var(--redbg);color:light-dark(#9c140c,#ff8a80);border-radius:4px;padding:1px 7px;font-size:13px;font-weight:400}
 .more{margin-top:10px;min-height:46px;width:100%;border:1px solid var(--ink);background:none;border-radius:6px;cursor:pointer;font-weight:600}
 .detail{position:sticky;top:150px;background:var(--panel);border-radius:10px;padding:22px;border-top:6px solid var(--red);max-height:calc(100vh - 170px);overflow:auto}
-.detail h3{font-weight:400;font-size:24px;line-height:1.2;margin:6px 0 4px}
+.detail h3{font-weight:400;font-size:18px;line-height:1.35;color:var(--mute);margin:2px 0 4px}
 .detail dl{display:grid;grid-template-columns:9em minmax(0,1fr);gap:8px 14px;margin:18px 0}
 .detail dt{color:var(--mute);font-size:14px}
 .detail dd{margin:0;overflow-wrap:anywhere}
@@ -137,7 +138,7 @@ select{min-height:46px;padding:0 10px;border:1px solid var(--line);border-radius
  .main{padding-top:10px}
  .item{grid-template-columns:60px minmax(0,1fr)!important;gap:12px;padding:12px}
  .item .th{width:60px;height:60px;font-size:11px}
- .item strong{font-size:16px}
+ .item .mq{font-size:18px}
 }
 @media(prefers-reduced-motion:no-preference){.item{transition:border-color .15s}}
 </style>
@@ -250,7 +251,7 @@ function render(){
  const f=[st.cat&&CATS[st.cat],st.year,st.risk&&cap(st.risk),st.q&&`« ${st.q} »`].filter(Boolean);
  $('#status').textContent=`${hits.length.toLocaleString('fr-FR')} rappel${hits.length>1?'s':''}`+(f.length?` · ${f.join(' · ')}`:'');
  const shown=hits.slice(0,st.n);
- $('#list').innerHTML=shown.length?shown.map(x=>`<button type="button" class="item" data-id="${x.id}" aria-current="${st.sel===x.id}">${x.img?`<img class="th" src="${esc(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'th',textContent:'photo indisponible'}))">`:'<span class="th"><svg width="26" height="22" viewBox="0 0 26 22" aria-hidden="true"><path d="M3 5h5l2-3h6l2 3h5v15H3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="13" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>sans photo</span>'}<span><span class="m"><span>${fmt(x.d)}</span><span>${esc(cap(x.sc))}</span></span><strong>${esc(cap(x.l))}</strong><span class="m"><b class="mq">${esc(x.b.toUpperCase())}</b>${risksOf(x).length?`<span class="risk">${esc(cap(risksOf(x)[0]))}${risksOf(x).length>1?` +${risksOf(x).length-1}`:''}</span>`:''}</span></span></button>`).join(''):'<p class="empty">Aucun rappel ne correspond à ces critères.</p>';
+ $('#list').innerHTML=shown.length?shown.map(x=>`<button type="button" class="item" data-id="${x.id}" aria-current="${st.sel===x.id}">${x.img?`<img class="th" src="${esc(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'th',textContent:'photo indisponible'}))">`:'<span class="th"><svg width="26" height="22" viewBox="0 0 26 22" aria-hidden="true"><path d="M3 5h5l2-3h6l2 3h5v15H3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="13" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>sans photo</span>'}<span><span class="m"><span>${fmt(x.d)}</span><span>${esc(cap(x.sc))}</span></span>${x.b?`<b class="mq">${esc(x.b.toUpperCase())}</b>`:''}<span class="pr">${esc(cap(x.l))}</span><span class="m">${risksOf(x).length?`<span class="risk">${esc(cap(risksOf(x)[0]))}${risksOf(x).length>1?` +${risksOf(x).length-1}`:''}</span>`:''}</span></span></button>`).join(''):'<p class="empty">Aucun rappel ne correspond à ces critères.</p>';
  $('#more').hidden=hits.length<=st.n;
  $('#more').textContent=`Afficher plus (${(hits.length-st.n).toLocaleString('fr-FR')} restants)`;
 }
@@ -260,7 +261,7 @@ function show(id){
  st.sel=id;
  for(const b of document.querySelectorAll('.item'))b.setAttribute('aria-current',+b.dataset.id===id);
  const rows=[['Publié le',fmt(x.d)],['Catégorie',`${CATS[x.c]||cap(x.c)} › ${cap(x.sc)}`],['Marque',x.b.toUpperCase()],['Modèles / réf.',x.ref],['Motif',cap(x.mo)],['Risques',risksOf(x).map(cap).join(' · ')],['Distributeurs',cap(x.di)],['Que faire',x.co.split('|').map(cap).join(' · ')]].filter(r=>r[1]);
- $('#detail').innerHTML=`<button id="back" type="button">← Retour à la liste</button><span class="risk">Rappel n° ${x.id}</span><h3>${esc(cap(x.l))}</h3>${x.img?`<div class="gal" id="gal"><img class="pic" src="${esc(x.img)}" alt="Photo du produit rappelé" referrerpolicy="no-referrer"></div>`:'<span class="pic th"><svg width="26" height="22" viewBox="0 0 26 22" aria-hidden="true"><path d="M3 5h5l2-3h6l2 3h5v15H3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="13" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>sans photo</span>'}<dl>${rows.map(([k,v])=>`<dt>${k}</dt><dd${k==='Marque'?' class="mq"':''}>${esc(v)}</dd>`).join('')}</dl><a class="btn" href="https://rappel.conso.gouv.fr/fiche-rappel/${x.id}/interne" target="_blank" rel="noopener">Fiche officielle RappelConso</a>`;
+ $('#detail').innerHTML=`<button id="back" type="button">← Retour à la liste</button><span class="risk">Rappel n° ${x.id}</span>${x.b?`<div class="mq mqt">${esc(x.b.toUpperCase())}</div>`:''}<h3>${esc(cap(x.l))}</h3>${x.img?`<div class="gal" id="gal"><img class="pic" src="${esc(x.img)}" alt="Photo du produit rappelé" referrerpolicy="no-referrer"></div>`:'<span class="pic th"><svg width="26" height="22" viewBox="0 0 26 22" aria-hidden="true"><path d="M3 5h5l2-3h6l2 3h5v15H3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="13" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>sans photo</span>'}<dl>${rows.map(([k,v])=>`<dt>${k}</dt><dd${k==='Marque'?' class="mq"':''}>${esc(v)}</dd>`).join('')}</dl><a class="btn" href="https://rappel.conso.gouv.fr/fiche-rappel/${x.id}/interne" target="_blank" rel="noopener">Fiche officielle RappelConso</a>`;
  $('#detail').classList.add('open');$('#detail').scrollTop=0;
  if(x.img)gallery(x);
 }
