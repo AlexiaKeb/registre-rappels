@@ -91,7 +91,7 @@ select{min-height:46px;padding:0 10px;border:1px solid var(--line);border-radius
 .item .pr{display:block;font-size:15px;color:var(--mute);margin:0 0 6px;line-height:1.35}
 .risk{display:inline-block;background:var(--redbg);color:light-dark(#9c140c,#ff8a80);border-radius:4px;padding:1px 7px;font-size:13px;font-weight:400}
 .more{margin-top:10px;min-height:46px;width:100%;border:1px solid var(--ink);background:none;border-radius:6px;cursor:pointer;font-weight:600}
-.detail{position:sticky;top:150px;background:var(--panel);border-radius:10px;padding:22px;border-top:6px solid var(--red);max-height:calc(100vh - 170px);overflow:auto}
+.detail{position:sticky;top:186px;background:var(--panel);border-radius:10px;padding:22px;border-top:6px solid var(--red);max-height:calc(100vh - 200px);max-height:calc(100dvh - 200px);overflow:auto}
 .detail h3{font-weight:400;font-size:18px;line-height:1.35;color:var(--mute);margin:2px 0 4px}
 .detail dl{display:grid;grid-template-columns:9em minmax(0,1fr);gap:8px 14px;margin:18px 0}
 .detail dt{color:var(--mute);font-size:14px}
@@ -140,6 +140,26 @@ select{min-height:46px;padding:0 10px;border:1px solid var(--line);border-radius
  .item{grid-template-columns:60px minmax(0,1fr)!important;gap:12px;padding:12px}
  .item .th{width:60px;height:60px;font-size:11px}
  .item .mq{font-size:18px}
+}
+/* tablettes, iPhone Duo déplié, téléphones à l'horizontale : barre de recherche compacte */
+@media(min-width:701px){#risk{flex:0 1 220px}#q{flex-basis:200px}}
+@media(min-width:701px) and (max-width:1180px),(min-width:701px) and (max-height:700px){
+ .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:3px 0}
+ .chips::-webkit-scrollbar{display:none}
+ .chips button{flex:none}
+}
+@media(min-width:861px) and (max-width:1180px),(min-width:861px) and (max-height:700px){
+ .detail{top:142px;max-height:calc(100vh - 154px);max-height:calc(100dvh - 154px)}
+}
+@media(min-width:701px) and (max-height:500px){
+ .top{padding-block:14px}
+ .lead,.yl{display:none}
+ h1{font-size:26px}.big{font-size:44px}.read{margin-top:6px}
+ .years{height:80px}.years button{min-height:0}
+ .tools{position:static}
+}
+@media(min-width:861px) and (max-height:500px){
+ .detail{top:10px;max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px)}
 }
 @media(prefers-reduced-motion:no-preference){.item{transition:border-color .15s}}
 </style>
