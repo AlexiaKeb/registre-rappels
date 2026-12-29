@@ -54,6 +54,10 @@
   if(q){q.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(()=>search(q.value),1500)});if(P.get('q'))search(P.get('q'))}
   if(list)list.addEventListener('click',e=>{const b=e.target.closest('.item'),id=b&&b.dataset.id;if(!/^\d{1,7}$/.test(id||'')||seen.has(id))return;seen.add(id);send([inc('stats/'+ymd(new Date()),['f']),inc('fiches/'+id,['n'])])});
 
+  // Page d'un produit (/rappel/…) : compte comme une fiche ouverte
+  const pf=document.body.dataset.fiche;
+  if(/^\d{1,7}$/.test(pf||''))send([inc('stats/'+ymd(new Date()),['f']),inc('fiches/'+pf,['n'])]);
+
   // Encart Agent Estimation : affichages et clics
   let shown=false;
   new MutationObserver(()=>{if(!shown&&document.getElementById('aepop')){shown=true;hit('ad_v')}}).observe(document.body,{childList:true});
