@@ -99,6 +99,8 @@ select{min-height:46px;padding:0 10px;border:1px solid var(--line);border-radius
 .detail dt{color:var(--mute);font-size:14px}
 .detail dd{margin:0;overflow-wrap:anywhere}
 .btn{display:inline-flex;align-items:center;min-height:46px;padding:0 18px;background:var(--red);color:#fff;border-radius:6px;font-weight:600;text-decoration:none}
+.guides{gap:9px;align-self:center;justify-content:center}
+.guides:hover{background:#c91d13}
 .empty{color:var(--mute);padding:30px 0}
 .foot{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
 .foot a{color:inherit}
@@ -121,6 +123,7 @@ select{min-height:46px;padding:0 10px;border:1px solid var(--line);border-radius
  .read{margin-top:6px;gap:8px;align-items:center}
  .big{font-size:30px}
  .read span{max-width:none;font-size:14px}
+ .guides{flex:1 1 100%;min-height:42px;margin-top:2px}
  .years{height:40px;gap:3px}.years small{display:none}
  .years button{font-size:11px;min-height:40px;gap:2px}
  .tools{padding-block:8px}
@@ -173,7 +176,7 @@ select{min-height:46px;padding:0 10px;border:1px solid var(--line);border-radius
   <div>
    <h1>Registre des rappels produits</h1>
    <p class="lead">Tous les produits vendus en France, alimentaires ou manufacturés, et faisant l'objet d'un rappel officiel, d'après les données publiques <a href="https://rappel.conso.gouv.fr/">RappelConso</a>.</p>
-   <div class="read"><div class="big" id="total">…</div><span id="totalL">chargement des données…</span></div>
+   <div class="read"><div class="big" id="total">…</div><span id="totalL">chargement des données…</span><a class="btn guides" href="guide/"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M10 5C8 3.6 5.500 3.200 2.500 3.500v12c3-.3 5.500.1 7.500 1.500 2-1.400 4.500-1.800 7.500-1.500v-12c-3-.3-5.500.1-7.500 1.500zM10 5v12"/></svg>Que faire ? Voir les guides</a></div>
   </div>
   <div>
    <p class="yl">Rappels publiés par année : cliquez pour filtrer</p>
