@@ -33,7 +33,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A rappels.json meta.json rappel categorie sitemap.xml .nojekyll
+          git add -A rappels.json meta.json rappel categorie guide sitemap.xml .nojekyll
           if git diff --cached --quiet; then
             echo "Aucun changement"
           else
