@@ -223,43 +223,74 @@ const fmt=d=>{const [y,m,j]=d.split('-');return `${j}/${m}/${y}`};
 const CATS={"alimentation":"Alimentation","automobiles et moyens de déplacement":"Automobiles et déplacements","bébés-enfants (hors alimentaire)":"Bébés et enfants","maison-habitat":"Maison et habitat","appareils électriques, outils":"Appareils électriques, outils","hygiène-beauté":"Hygiène et beauté","vêtements, mode, epi":"Vêtements, mode, EPI","autres":"Autres","sports-loisirs":"Sports et loisirs","equipements de communication":"Équipements de communication"};
 const st={q:'',cat:'',year:'',risk:'',sort:'d',n:40,sel:null};
 let data=[],hits=[];
-const today=(t=>`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`)(new Date());
-const prep=x=>{x.y=x.d.slice(0,4);x.k=norm([x.b,x.l,x.ref,x.mo,x.ri,x.sc,x.di].join(' '));return x};
+const today=()=>(t=>`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`)(new Date());
+const prep=x=>{x.y=x.d.slice(0,4);return x};
+const key=x=>x.k??=norm([x.b,x.l,x.ref,x.mo,x.ri,x.sc,x.di].join(' '));
 const fromApi=r=>{const g=k=>String(r[k]??'').replace(/\s+/g,' ').trim();const img=g('liens_vers_les_images').split('|')[0].trim();return prep({id:r.id,d:g('date_publication').slice(0,10),c:g('categorie_produit'),sc:g('sous_categorie_produit'),b:g('marque_produit'),l:g('libelle'),ref:g('modeles_ou_references'),mo:g('motif_rappel'),ri:g('risques_encourus'),di:g('distributeurs'),co:g('conduites_a_tenir_par_le_consommateur'),img:img.startsWith('https://rappel.conso.gouv.fr/')?img:''})};
-async function live(){
- const last=data.reduce((m,x)=>x.d>m?x.d:m,'');
- const u='https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records?order_by=date_publication%20desc&limit=100&where='+encodeURIComponent(`date_publication>=date'${last}'`);
- const j=await(await fetch(u)).json();
- const have=new Set(data.map(x=>x.id));let n=0;
- for(const r of j.results||[]){if(r.id==null||have.has(r.id))continue;have.add(r.id);data.push(fromApi(r));n++}
- return n;
+// Les 100 rappels les plus récents, demandés en direct à RappelConso
+const latest=async()=>{
+ const u='https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/rappelconso-v2-gtin-espaces/records?order_by=date_publication%20desc&limit=100&select=id,date_publication,categorie_produit,sous_categorie_produit,marque_produit,libelle,modeles_ou_references,motif_rappel,risques_encourus,distributeurs,conduites_a_tenir_par_le_consommateur,liens_vers_les_images';
+ const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw Error(r.status);
+ return ((await r.json()).results||[]).filter(x=>x.id!=null&&x.date_publication).map(fromApi);
+};
+let full=false,touched=false,direct=0,maj='',last=0,busy=false;
+function merge(rows){ // les nouveaux passent devant : le plus récent est toujours en tête
+ const have=new Set(data.map(x=>x.id)),neuf=rows.filter(x=>!have.has(x.id)&&have.add(x.id));
+ data=[...neuf,...data];direct+=neuf.length;last=Date.now();
+ const t=new Date();maj=`à jour à ${t.getHours()} h ${String(t.getMinutes()).padStart(2,'0')}`;
+ $('#total').textContent=data.length.toLocaleString('fr-FR');
+ $('#maj').textContent=`Données à jour au ${fmt(today())}`+(direct?` (dont ${direct} rappel${direct>1?'s':''} récupéré${direct>1?'s':''} en direct sur RappelConso).`:'.');
+ render();
 }
+const annee=()=>{if(touched)return;const ys=new Set(data.map(x=>x.y)),cy=today().slice(0,4);st.year=ys.has(cy)?cy:[...ys].sort().pop()};
+
+// Au retour sur l'app : nouveaux rappels, et nouvelle version de la page s'il y en a une
+async function refresh(){
+ if(!full||busy||document.hidden||Date.now()-last<60000)return;
+ busy=true;
+ try{merge(await latest())}catch(e){}
+ busy=false;version();
+}
+async function version(){
+ try{
+  const m=(await fetch(location.pathname,{method:'HEAD',cache:'no-cache'})).headers.get('last-modified');
+  if(!m||new Date(m)-new Date(document.lastModified)<2000||sessionStorage.getItem('rr-ver')===m)return;
+  if(st.q||$('#q').value||document.activeElement===$('#q')||$('#detail').classList.contains('open')||scrollY>300)return;
+  sessionStorage.setItem('rr-ver',m);location.reload();
+ }catch(e){}
+}
+document.addEventListener('visibilitychange',refresh);
+addEventListener('pageshow',e=>{if(e.persisted)refresh()});
+addEventListener('online',refresh);
+setInterval(refresh,300000);
 
 const save=()=>{try{localStorage.setItem('rappels-f',JSON.stringify({q:st.q,cat:st.cat,year:st.year,risk:st.risk,sort:st.sort}))}catch(e){}};
 
 async function load(){
- const r=await fetch('rappels.json');
+ const qp=new URLSearchParams(location.search).get('q');if(qp){st.q=qp.trim();touched=true;$('#q').value=st.q}
+ // 1. les derniers rappels s'affichent tout de suite, 2. l'historique complet arrive ensuite
+ const direct100=latest();
+ direct100.then(rows=>{if(full||!rows.length)return;data=rows;annee();render()}).catch(()=>{});
+ const r=await fetch('rappels.json',{cache:'no-cache'});if(!r.ok)throw Error(r.status);
  const rd=r.body.getReader();let got=0,parts=[];
- for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;$('#totalL').textContent=`chargement… ${(got/1e6).toFixed(1)} Mo reçus`}
+ for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;$('#status').textContent=`${data.length?'Derniers rappels · historique':'Chargement'}… ${(got/1e6).toFixed(1).replace('.',',')} Mo`}
  const txt=new TextDecoder().decode(await new Blob(parts).arrayBuffer());
- data=JSON.parse(txt).map(a=>({id:a[0],d:a[1],c:a[2],sc:a[3],b:a[4],l:a[5],ref:a[6],mo:a[7],ri:a[8],di:a[9],co:a[10],img:a[11]||''}));
- data.forEach(prep);
+ data=JSON.parse(txt).map(a=>prep({id:a[0],d:a[1],c:a[2],sc:a[3],b:a[4],l:a[5],ref:a[6],mo:a[7],ri:a[8],di:a[9],co:a[10],img:a[11]||''}));
+ full=true;
  $('#total').textContent=data.length.toLocaleString('fr-FR');
  $('#totalL').textContent='produits rappelés depuis 2018';
  const risks={};for(const x of data)for(const r of risksOf(x))if(r)risks[r]=(risks[r]||0)+1;
  $('#risk').innerHTML+=Object.entries(risks).filter(e=>e[1]>=15).sort((a,b)=>b[1]-a[1]).map(([r,n])=>`<option value="${esc(r)}">${esc(cap(r))} (${n})</option>`).join('');
- const ys=new Set(data.map(x=>x.y)),cy=today.slice(0,4);
- st.year=ys.has(cy)?cy:[...ys].sort().pop();st.sort='d';
- const qp=new URLSearchParams(location.search).get('q');if(qp){st.q=qp.trim();st.year='';$('#q').value=st.q}
- render();
- live().then(n=>{if(n){$('#total').textContent=data.length.toLocaleString('fr-FR');render()}$('#maj').textContent=`Données à jour au ${fmt(today)}`+(n?` (dont ${n} rappel${n>1?'s':''} récupéré${n>1?'s':''} en direct sur RappelConso).`:'.')}).catch(()=>{});
+ annee();render();
+ direct100.then(merge).catch(()=>{});
+ version();
 }
 
 function match(x,skip){
  if(skip!=='cat'&&st.cat&&x.c!==st.cat)return false;
  if(skip!=='year'&&st.year&&x.y!==st.year)return false;
  if(st.risk&&!x.ri.includes(st.risk))return false;
- if(st.q){for(const w of norm(st.q).split(/\s+/))if(w&&!x.k.includes(w))return false}
+ if(st.q){for(const w of norm(st.q).split(/\s+/))if(w&&!key(x).includes(w))return false}
  return true;
 }
 
@@ -272,11 +303,11 @@ function render(){
  const cc={},yc={};
  for(const x of data){if(match(x,'cat'))cc[x.c]=(cc[x.c]||0)+1;if(match(x,'year'))yc[x.y]=(yc[x.y]||0)+1}
  const all=Object.values(cc).reduce((a,b)=>a+b,0);
- $('#cats').innerHTML=`<button type="button" data-c="" aria-pressed="${!st.cat}">Toutes<b>${all.toLocaleString('fr-FR')}</b></button>`+Object.keys(CATS).map(c=>`<button type="button" data-c="${esc(c)}" aria-pressed="${st.cat===c}">${esc(CATS[c])}<b>${(cc[c]||0).toLocaleString('fr-FR')}</b></button>`).join('');
+ $('#cats').innerHTML=`<button type="button" data-c="" aria-pressed="${!st.cat}">Toutes${full?`<b>${all.toLocaleString('fr-FR')}</b>`:''}</button>`+Object.keys(CATS).map(c=>`<button type="button" data-c="${esc(c)}" aria-pressed="${st.cat===c}">${esc(CATS[c])}${full?`<b>${(cc[c]||0).toLocaleString('fr-FR')}</b>`:''}</button>`).join('');
  const ys=[...new Set(data.map(x=>x.y))].sort(),mx=Math.max(1,...ys.map(y=>yc[y]||0));
- $('#years').innerHTML=ys.map(y=>`<button type="button" data-y="${y}" aria-pressed="${st.year===y}" title="${yc[y]||0} rappels en ${y}"><small>${(yc[y]||0)}</small><i style="height:${Math.max(2,(yc[y]||0)/mx*100)}%"></i>${y.slice(2)}</button>`).join('');
+ if(full)$('#years').innerHTML=ys.map(y=>`<button type="button" data-y="${y}" aria-pressed="${st.year===y}" title="${yc[y]||0} rappels en ${y}"><small>${(yc[y]||0)}</small><i style="height:${Math.max(2,(yc[y]||0)/mx*100)}%"></i>${y.slice(2)}</button>`).join('');
  const f=[st.cat&&CATS[st.cat],st.year,st.risk&&cap(st.risk),st.q&&`« ${st.q} »`].filter(Boolean);
- $('#status').textContent=`${hits.length.toLocaleString('fr-FR')} rappel${hits.length>1?'s':''}`+(f.length?` · ${f.join(' · ')}`:'');
+ $('#status').textContent=full?`${hits.length.toLocaleString('fr-FR')} rappel${hits.length>1?'s':''}`+(f.length?` · ${f.join(' · ')}`:'')+(maj?` · ${maj}`:''):'Derniers rappels · historique…';
  const shown=hits.slice(0,st.n);
  $('#list').innerHTML=shown.length?shown.map(x=>`<button type="button" class="item" data-id="${x.id}" aria-current="${st.sel===x.id}">${x.img?`<img class="th" src="${esc(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'th',textContent:'photo indisponible'}))">`:'<span class="th"><svg width="26" height="22" viewBox="0 0 26 22" aria-hidden="true"><path d="M3 5h5l2-3h6l2 3h5v15H3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="13" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>sans photo</span>'}<span><span class="m"><span>${fmt(x.d)}</span><span>${esc(cap(x.sc))}</span></span>${x.b?`<b class="mq">${esc(x.b.toUpperCase())}</b>`:''}<span class="pr">${esc(cap(x.l))}</span><span class="m">${risksOf(x).length?`<span class="risk">${esc(cap(risksOf(x)[0]))}${risksOf(x).length>1?` +${risksOf(x).length-1}`:''}</span>`:''}</span></span></button>`).join(''):'<p class="empty">Aucun rappel ne correspond à ces critères.</p>';
  $('#more').hidden=hits.length<=st.n;
@@ -326,9 +357,9 @@ let t;
 $('#q').addEventListener('input',e=>{clearTimeout(t);t=setTimeout(()=>{st.q=e.target.value.trim();st.n=40;render()},150)});
 $('#risk').addEventListener('change',e=>{st.risk=e.target.value;st.n=40;render()});
 $('#sort').addEventListener('change',e=>{st.sort=e.target.value;render()});
-$('#reset').addEventListener('click',()=>{Object.assign(st,{q:'',cat:'',year:'',risk:'',sort:'d',n:40});$('#q').value='';$('#risk').value='';$('#sort').value='d';render()});
+$('#reset').addEventListener('click',()=>{touched=true;Object.assign(st,{q:'',cat:'',year:'',risk:'',sort:'d',n:40});$('#q').value='';$('#risk').value='';$('#sort').value='d';render()});
 $('#cats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.cat=b.dataset.c;st.n=40;render()});
-$('#years').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.year=st.year===b.dataset.y?'':b.dataset.y;st.n=40;render()});
+$('#years').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;touched=true;st.year=st.year===b.dataset.y?'':b.dataset.y;st.n=40;render()});
 $('#list').addEventListener('click',e=>{const b=e.target.closest('.item');if(b)show(+b.dataset.id)});
 $('#more').addEventListener('click',()=>{st.n+=40;render()});
 $('#detail').addEventListener('click',e=>{if(e.target.id==='back')$('#detail').classList.remove('open')});
@@ -336,8 +367,8 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape')$('#detail').classList.remove('open');
  if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&!e.target.closest?.('input,select,textarea'))$('#gal')?.go?.(e.key==='ArrowRight'?1:-1);
 });
-fetch('meta.json').then(r=>r.json()).then(m=>{if(!$('#maj').textContent.startsWith('Données à jour'))$('#maj').textContent=`Données mises à jour automatiquement chaque jour ; dernière mise à jour le ${fmt(m.maj)}.`}).catch(()=>{});
-load().catch(()=>{$('#totalL').textContent='Les données n\'ont pas pu être chargées.'});
+fetch('meta.json',{cache:'no-cache'}).then(r=>r.json()).then(m=>{if(!full){$('#total').textContent=m.n.toLocaleString('fr-FR');$('#totalL').textContent='produits rappelés depuis 2018'}if(!$('#maj').textContent.startsWith('Données à jour'))$('#maj').textContent=`Données mises à jour automatiquement chaque jour ; dernière mise à jour le ${fmt(m.maj)}.`}).catch(()=>{});
+load().catch(()=>{$('#status').textContent=data.length?'Derniers rappels · historique indisponible, rouvrez l\'app':'Les données n\'ont pas pu être chargées.'});
 }
 </script>
 <script src="stats.js" defer></script>
