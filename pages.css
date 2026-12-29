@@ -46,3 +46,5 @@ summary{cursor:pointer;padding:10px 0;text-decoration:underline}
 footer{border-top:1px solid var(--line);margin-top:40px;padding:18px 0 30px;font-size:14px;color:var(--mute)}
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}
 @media(max-width:560px){article{padding:10px 16px 20px}h1 b{font-size:26px}h1 .seul{font-size:24px}h1 .pr{font-size:17px}dl{grid-template-columns:minmax(0,1fr);gap:1px}dd{margin-bottom:11px}}
+.btn.rouge{white-space:normal;padding-block:9px}
+.guide h3{font-size:17px;margin:18px 0 4px}.guide h3+p{margin-top:0}.guide ol{padding-left:22px}.guide li{margin-bottom:6px}.guide .intro{font-size:18px;color:var(--ink)}
