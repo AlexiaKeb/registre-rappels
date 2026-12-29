@@ -48,6 +48,20 @@ def ecrire(chemin, contenu):
             if f.read() == contenu: return
     with open(p, "w", encoding="utf-8") as f: f.write(contenu)
 
+def lire_guides():   # textes dans scripts/guides.html : (adresse, date, titre, description, contenu)
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "guides.html"), encoding="utf-8") as f: t = f.read()
+    return [(m[1], m[2], m[3], m[4], m[5].strip()) for m in re.finditer(
+        r"<!-- guide: ([a-z-]+) \| (\d{4}-\d\d-\d\d) -->\s*<!-- titre: (.*?) -->\s*<!-- desc: (.*?) -->(.*?)(?=<!-- guide:|\Z)", t, re.S)]
+GUIDES = lire_guides()
+
+def guides_utiles(r):
+    s = ["remboursement-produit-rappele"]
+    if r["_c"] == "alimentation": s.insert(0, "produit-rappele-mange")
+    if "listeria" in txt(r, "risques_encourus").lower(): s.insert(1, "listeria")
+    if r["_c"] == "automobiles et moyens de déplacement": s = ["voiture-rappelee"]
+    li = "".join(f'<li><a href="/guide/{g[0]}/">{e(g[2])}</a></li>' for x in s for g in GUIDES if g[0] == x)
+    return f'<h2>Guides utiles</h2><ul class="docs">{li}</ul>' if li else ""
+
 LOUPE = '<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'
 
 def page(chemin, titre, desc, corps, fil, image=None, type_og="website", attr=""):
@@ -89,7 +103,7 @@ def page(chemin, titre, desc, corps, fil, image=None, type_og="website", attr=""
 <nav class="fil" aria-label="Fil d'Ariane">{nav}</nav>
 {corps}
 </main>
-<footer><div class="w"><p>Source : RappelConso (DGCCRF / DGAL), données publiques. Site indépendant : les informations officielles font foi, consultez toujours la fiche RappelConso avant d'agir.</p><p><a href="/">Le registre complet</a> · <a href="/categorie/">Rappels par catégorie</a> · <a href="/presentation/">Présentation</a> · <a href="/mentions-legales/">Mentions légales</a> · <a href="/confidentialite/">Confidentialité</a> · <a href="/cgu/">CGU</a></p></div></footer>
+<footer><div class="w"><p>Source : RappelConso (DGCCRF / DGAL), données publiques. Site indépendant : les informations officielles font foi, consultez toujours la fiche RappelConso avant d'agir.</p><p><a href="/">Le registre complet</a> · <a href="/categorie/">Rappels par catégorie</a> · <a href="/guide/">Guides</a> · <a href="/presentation/">Présentation</a> · <a href="/mentions-legales/">Mentions légales</a> · <a href="/confidentialite/">Confidentialité</a> · <a href="/cgu/">CGU</a></p></div></footer>
 <script src="/pages.js" defer></script>
 <script src="/stats.js" defer></script>
 </body>
@@ -166,6 +180,7 @@ def fiche(r, voisins, double):
 {"<h2>Consignes de santé</h2><p>" + sante + "</p>" if sante else ""}
 <p><a class="btn rouge" href="{GOUV}fiche-rappel/{r["id"]}/interne" target="_blank" rel="noopener">Fiche officielle RappelConso</a></p>
 {'<ul class="docs">' + docs + "</ul>" if docs else ""}
+{guides_utiles(r)}
 </article>
 """ + (f'<section><h2>Rappels précédents : {e(cap(txt(r, "sous_categorie_produit")))}</h2>{liste(voisins)}<p><a href="/categorie/{cs}/">Tous les rappels « {e(cn)} »</a></p></section>' if voisins else "")
     page(r["_url"], titre, desc, corps, [("Registre", ""), (cn, f"categorie/{cs}/")], im[0] if im else None, "article", f' data-fiche="{r["id"]}"')
@@ -227,6 +242,13 @@ def main():
         plan.append((chemin, g[0]["_d"]))
     page("categorie/", "Rappels de produits par catégorie en France", "Alimentation, automobile, jouets, cosmétiques, appareils électriques… : tous les produits rappelés en France, classés par catégorie et mis à jour chaque jour.",
          f'<h1><span class="seul">Rappels de produits par catégorie</span></h1><ul class="cartes cat">{acc}</ul>', [("Registre", "")])
+    for s, d, t, desc, c in GUIDES:
+        page(f"guide/{s}/", t, desc, f'<article class="guide"><h1><span class="seul">{e(t)}</span></h1><p class="etat">Mis à jour le {long(d)}</p>\n{c}\n</article>', [("Registre", ""), ("Guides", "guide/")], None, "article")
+        plan.append((f"guide/{s}/", d))
+    if GUIDES:
+        page("guide/", "Guides : que faire face à un produit rappelé ?", "Produit rappelé déjà mangé, remboursement, listeria, voiture rappelée : des guides clairs, appuyés sur des sources officielles, pour savoir quoi faire.",
+             '<h1><span class="seul">Que faire face à un produit rappelé ?</span></h1><ul class="cartes cat">' + "".join(f'<li><a href="/guide/{s}/"><span><b>{e(t)}</b><span class="pr">{e(desc)}</span></span></a></li>' for s, d, t, desc, c in GUIDES) + "</ul>", [("Registre", "")])
+        plan.append(("guide/", max(g[1] for g in GUIDES)))
     plan += [(r["_url"], r["_d"]) for r in rs]
     ecrire("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
         f"<url><loc>{SITE}/{e(u)}</loc>{f'<lastmod>{d}</lastmod>' if d else ''}</url>\n" for u, d in plan) + "</urlset>\n")
