@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-<url><loc>https://registredesrappels.fr/</loc><lastmod>2026-12-30</lastmod></url>
+<url><loc>https://registredesrappels.fr/</loc><lastmod>2026-12-31</lastmod></url>
 <url><loc>https://registredesrappels.fr/presentation/</loc></url>
-<url><loc>https://registredesrappels.fr/categorie/</loc><lastmod>2026-12-30</lastmod></url>
-<url><loc>https://registredesrappels.fr/categorie/alimentation/2026-12/</loc><lastmod>2026-12-30</lastmod></url>
+<url><loc>https://registredesrappels.fr/categorie/</loc><lastmod>2026-12-31</lastmod></url>
+<url><loc>https://registredesrappels.fr/categorie/alimentation/2026-12/</loc><lastmod>2026-12-31</lastmod></url>
 <url><loc>https://registredesrappels.fr/categorie/alimentation/2026-11/</loc><lastmod>2026-11-30</lastmod></url>
 <url><loc>https://registredesrappels.fr/categorie/alimentation/2026-10/</loc><lastmod>2026-10-30</lastmod></url>
 <url><loc>https://registredesrappels.fr/categorie/alimentation/2026-09/</loc><lastmod>2026-09-30</lastmod></url>
@@ -15,7 +15,7 @@
 <url><loc>https://registredesrappels.fr/categorie/alimentation/2026-03/</loc><lastmod>2026-03-31</lastmod></url>
 <url><loc>https://registredesrappels.fr/categorie/alimentation/2026-02/</loc><lastmod>2026-02-27</lastmod></url>
 <url><loc>https://registredesrappels.fr/categorie/alimentation/2026-01/</loc><lastmod>2026-01-30</lastmod></url>
-<url><loc>https://registredesrappels.fr/categorie/alimentation/</loc><lastmod>2026-12-30</lastmod></url>
+<url><loc>https://registredesrappels.fr/categorie/alimentation/</loc><lastmod>2026-12-31</lastmod></url>
 <url><loc>https://registredesrappels.fr/categorie/automobile/2026-12/</loc><lastmod>2026-12-25</lastmod></url>
 <url><loc>https://registredesrappels.fr/categorie/automobile/2026-11/</loc><lastmod>2026-11-27</lastmod></url>
 <url><loc>https://registredesrappels.fr/categorie/automobile/2026-10/</loc><lastmod>2026-10-30</lastmod></url>
@@ -44,8 +44,8 @@
 <url><loc>https://registredesrappels.fr/categorie/bebes-enfants/</loc><lastmod>2026-12-24</lastmod></url>
 <url><loc>https://registredesrappels.fr/categorie/maison/</loc><lastmod>2026-12-29</lastmod></url>
 <url><loc>https://registredesrappels.fr/categorie/appareils-electriques/</loc><lastmod>2026-12-30</lastmod></url>
-<url><loc>https://registredesrappels.fr/categorie/hygiene-beaute/</loc><lastmod>2026-12-18</lastmod></url>
-<url><loc>https://registredesrappels.fr/categorie/vetements/</loc><lastmod>2026-12-22</lastmod></url>
+<url><loc>https://registredesrappels.fr/categorie/hygiene-beaute/</loc><lastmod>2026-12-31</lastmod></url>
+<url><loc>https://registredesrappels.fr/categorie/vetements/</loc><lastmod>2026-12-31</lastmod></url>
 <url><loc>https://registredesrappels.fr/categorie/sports-loisirs/</loc><lastmod>2026-12-14</lastmod></url>
 <url><loc>https://registredesrappels.fr/categorie/communication/</loc><lastmod>2026-12-10</lastmod></url>
 <url><loc>https://registredesrappels.fr/categorie/autres/</loc><lastmod>2026-12-22</lastmod></url>
@@ -54,10 +54,16 @@
 <url><loc>https://registredesrappels.fr/guide/listeria/</loc><lastmod>2026-12-29</lastmod></url>
 <url><loc>https://registredesrappels.fr/guide/voiture-rappelee/</loc><lastmod>2026-12-29</lastmod></url>
 <url><loc>https://registredesrappels.fr/guide/</loc><lastmod>2026-12-29</lastmod></url>
+<url><loc>https://registredesrappels.fr/rappel/24540-seko-filety-sledziowe/</loc><lastmod>2026-12-31</lastmod></url>
+<url><loc>https://registredesrappels.fr/rappel/24536-celio-muduff/</loc><lastmod>2026-12-31</lastmod></url>
+<url><loc>https://registredesrappels.fr/rappel/24538-u-tout-petits-bio-lingettes-bebe-u-tout-petits-bio-x72/</loc><lastmod>2026-12-31</lastmod></url>
+<url><loc>https://registredesrappels.fr/rappel/24537-hoa-nam-samoussa-poulet/</loc><lastmod>2026-12-31</lastmod></url>
+<url><loc>https://registredesrappels.fr/rappel/24535-auchan-auchan-la-cocina-en-espana-tortilla-chorizo-500g/</loc><lastmod>2026-12-30</lastmod></url>
+<url><loc>https://registredesrappels.fr/rappel/24533-la-fabrique-chez-vincent-soupes-de-poisson-artisanale-890g/</loc><lastmod>2026-12-30</lastmod></url>
+<url><loc>https://registredesrappels.fr/rappel/24534-maison-ginisty-civet-de-biche/</loc><lastmod>2026-12-30</lastmod></url>
 <url><loc>https://registredesrappels.fr/rappel/24530-les-gourmets-du-perche-terrines/</loc><lastmod>2026-12-30</lastmod></url>
 <url><loc>https://registredesrappels.fr/rappel/24531-chargeur-pour-trottinette-electrique-et-velo/</loc><lastmod>2026-12-30</lastmod></url>
 <url><loc>https://registredesrappels.fr/rappel/24519-gaec-du-serre-de-courpatas-godiveaux-de-porc/</loc><lastmod>2026-12-30</lastmod></url>
-<url><loc>https://registredesrappels.fr/rappel/24527-auchan-auchan-la-cocina-en-espana-tortilla-chorizo-500g/</loc><lastmod>2026-12-30</lastmod></url>
 <url><loc>https://registredesrappels.fr/rappel/24524-saint-nicolas-gourmet-salade-de-harengs/</loc><lastmod>2026-12-30</lastmod></url>
 <url><loc>https://registredesrappels.fr/rappel/24529-franprix-les-haricots-verts-tres-fins-bio-surgeles-600g/</loc><lastmod>2026-12-29</lastmod></url>
 <url><loc>https://registredesrappels.fr/rappel/24526-lauvelas-candle-bougies-gourmandes-parfumees-en-mugs-de-noel/</loc><lastmod>2026-12-29</lastmod></url>
