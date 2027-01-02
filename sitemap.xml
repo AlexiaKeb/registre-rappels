@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-<url><loc>https://registredesrappels.fr/</loc><lastmod>2026-12-31</lastmod></url>
+<url><loc>https://registredesrappels.fr/</loc><lastmod>2027-01-01</lastmod></url>
 <url><loc>https://registredesrappels.fr/presentation/</loc></url>
-<url><loc>https://registredesrappels.fr/categorie/</loc><lastmod>2026-12-31</lastmod></url>
+<url><loc>https://registredesrappels.fr/categorie/</loc><lastmod>2027-01-01</lastmod></url>
+<url><loc>https://registredesrappels.fr/categorie/alimentation/2027-01/</loc><lastmod>2027-01-01</lastmod></url>
 <url><loc>https://registredesrappels.fr/categorie/alimentation/2026-12/</loc><lastmod>2026-12-31</lastmod></url>
 <url><loc>https://registredesrappels.fr/categorie/alimentation/2026-11/</loc><lastmod>2026-11-30</lastmod></url>
 <url><loc>https://registredesrappels.fr/categorie/alimentation/2026-10/</loc><lastmod>2026-10-30</lastmod></url>
@@ -15,7 +16,7 @@
 <url><loc>https://registredesrappels.fr/categorie/alimentation/2026-03/</loc><lastmod>2026-03-31</lastmod></url>
 <url><loc>https://registredesrappels.fr/categorie/alimentation/2026-02/</loc><lastmod>2026-02-27</lastmod></url>
 <url><loc>https://registredesrappels.fr/categorie/alimentation/2026-01/</loc><lastmod>2026-01-30</lastmod></url>
-<url><loc>https://registredesrappels.fr/categorie/alimentation/</loc><lastmod>2026-12-31</lastmod></url>
+<url><loc>https://registredesrappels.fr/categorie/alimentation/</loc><lastmod>2027-01-01</lastmod></url>
 <url><loc>https://registredesrappels.fr/categorie/automobile/2026-12/</loc><lastmod>2026-12-25</lastmod></url>
 <url><loc>https://registredesrappels.fr/categorie/automobile/2026-11/</loc><lastmod>2026-11-27</lastmod></url>
 <url><loc>https://registredesrappels.fr/categorie/automobile/2026-10/</loc><lastmod>2026-10-30</lastmod></url>
@@ -54,6 +55,7 @@
 <url><loc>https://registredesrappels.fr/guide/listeria/</loc><lastmod>2026-12-29</lastmod></url>
 <url><loc>https://registredesrappels.fr/guide/voiture-rappelee/</loc><lastmod>2026-12-29</lastmod></url>
 <url><loc>https://registredesrappels.fr/guide/</loc><lastmod>2026-12-29</lastmod></url>
+<url><loc>https://registredesrappels.fr/rappel/24549-metro-chef-graine-de-lin-650g-metro-chef/</loc><lastmod>2027-01-01</lastmod></url>
 <url><loc>https://registredesrappels.fr/rappel/24547-nos-regions-ont-du-talent-saint-nectaire-laitier/</loc><lastmod>2026-12-31</lastmod></url>
 <url><loc>https://registredesrappels.fr/rappel/24544-huitre-de-normandie-igp-n4-1-5kg/</loc><lastmod>2026-12-31</lastmod></url>
 <url><loc>https://registredesrappels.fr/rappel/24539-carrefour-home-assiette-plate-en-verre-transparente-25-cm/</loc><lastmod>2026-12-31</lastmod></url>
